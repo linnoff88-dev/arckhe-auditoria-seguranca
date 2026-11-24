@@ -1,4 +1,4 @@
-﻿# ðŸ›¡ï¸ auditoria-seguranca
+# ðŸ›¡ï¸ auditoria-seguranca
 
 <div align="center">
   <img src="capa/logo.svg" alt="Arckhé AI" height="48" />
@@ -6,7 +6,7 @@
 </div>
 
 
-[![GRAVE: atualize seus sistemas](guia/assets/banner.jpg)](https://inematds.github.io/auditoria-seguranca/guia/)
+[![GRAVE: atualize seus sistemas](guia/assets/banner.jpg)](https://linnoff88-dev.github.io/
 
 **ðŸ‡§ðŸ‡· [PortuguÃªs](README.md) Â· ðŸ‡ºðŸ‡¸ [English](README.en.md) Â· ðŸ‡ªðŸ‡¸ [EspaÃ±ol](README.es.md)**
 
@@ -18,7 +18,7 @@ Este Ã© um guia de seguranÃ§a para quem tem servidor, site, automaÃ§Ã£o 
 
 ## ðŸ“– Guia de uso
 
-Guia completo (o que houve, como auditar, como atualizar, caso real, PHP2Shell, rotina): **https://inematds.github.io/auditoria-seguranca/guia/**
+Guia completo (o que houve, como auditar, como atualizar, caso real, PHP2Shell, rotina): **https://linnoff88-dev.github.io/
 
 ## Teste em 10 segundos
 
@@ -51,7 +51,7 @@ Testa a **conexÃ£o real** (nÃ£o sÃ³ lista certificados) com curl, wget, ca
 Estados: `EXPOSTO` (conectou), `protegido` (o certificado foi recusado, com cÃ³digo ou mensagem de verificaÃ§Ã£o), `SEM TESTE` (o teste nÃ£o terminou ou nÃ£o prova nada: rede, DNS, timeout, container sem shell ou sem ferramenta, saÃ­da cortada, SSH que falhou, busca no disco interrompida, programa que nÃ£o Ã© seguro executar â€” nunca conta como protegido), `VERIFIQUE` (PHP em versÃ£o de teste, ou de distribuiÃ§Ã£o abaixo da versÃ£o corrigida: confira o backport) e `REINICIE` (processo rodando com o programa ou a lista antiga).
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/inematds/auditoria-seguranca/main/audita.sh
+curl -fsSLO https://raw.githubusercontent.com/linnoff88-dev/auditoria-seguranca/main/audita.sh
 less audita.sh                              # leia antes de rodar
 chmod +x audita.sh
 ./audita.sh                                 # esta mÃ¡quina (atÃ© 3 min)
@@ -125,7 +125,7 @@ O histÃ³rico de versÃµes estÃ¡ no [CHANGELOG.md](CHANGELOG.md).
 
 ## LicenÃ§a
 
-MIT. Aberto e gratuito â€” [INEMA.CLUB](https://inema.club).
+MIT. Aberto e gratuito â€” [ARCKHÉ AI](https://ARCKHÉ AI).
 
 ---
 
