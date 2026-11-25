@@ -1,44 +1,44 @@
 #!/usr/bin/env bash
-# audita.sh 1.1.2 — auditoria da confiança em certificados (caso eMudhra, out/2026) + versão do PHP (PHP2Shell).
-# Não instala nem corrige nada, mas EXECUTA as ferramentas que testa (curl, node, python…): é um levantamento,
-# não um certificado de que a máquina está segura.
+# audita.sh 1.1.2 — auditoria da confiança em certificados (caso eMudhra, out/2026) + versêo do PHP (PHP2Shell).
+# Nêo instala nem corrige nada, mas EXECUTA as ferramentas que testa (curl, node, python…): é um levantamento,
+# nêo um certificado de que a máquina está segura.
 #
-# Não lista certificados: testa a CONEXÃO REAL contra dois sites de teste assinados pelas chaves
+# Nêo lista certificados: testa a CONEXêO REAL contra dois sites de teste assinados pelas chaves
 # comprometidas. Se a ferramenta conecta, ela ainda confia na cadeia ruim.
 #   EXPOSTO   = conectou (a ferramenta aceitou o certificado ruim)
-#   protegido = recusou por erro de certificado (código/mensagem de verificação, nunca por dedução)
-#   SEM TESTE = o teste não terminou ou não prova nada (rede, DNS, timeout, ferramenta quebrada, container sem
-#               shell ou sem ferramenta, saída parcial, SSH que falhou, busca no disco cortada, binário que não
-#               é seguro executar) — NÃO conta como protegido e impede a saída 0
-#   VERIFIQUE = PHP abaixo da versão corrigida, mas com número de distribuição (pode ter backport)
-#   REINICIE  = processo rodando com binário/lista antiga (atualizou, mas não reiniciou)
+#   protegido = recusou por erro de certificado (código/mensagem de verificaçêo, nunca por deduçêo)
+#   SEM TESTE = o teste nêo terminou ou nêo prova nada (rede, DNS, timeout, ferramenta quebrada, container sem
+#               shell ou sem ferramenta, saída parcial, SSH que falhou, busca no disco cortada, binário que nêo
+#               é seguro executar) — NêO conta como protegido e impede a saída 0
+#   VERIFIQUE = PHP abaixo da versêo corrigida, mas com número de distribuiçêo (pode ter backport)
+#   REINICIE  = processo rodando com binário/lista antiga (atualizou, mas nêo reiniciou)
 #
-# O que testa (conexão real): curl, wget, cada Node, Deno e Bun achados, o Python do sistema e o de cada venv
-# (com o certifi dele), e dentro de cada container Docker em execução (curl, wget, node, deno, bun, python3).
-# Java: confere a LISTA (keystore cacerts) com keytool, sem conexão (Java 8 não roda teste sem compilar).
+# O que testa (conexêo real): curl, wget, cada Node, Deno e Bun achados, o Python do sistema e o de cada venv
+# (com o certifi dele), e dentro de cada container Docker em execuçêo (curl, wget, node, deno, bun, python3).
+# Java: confere a LISTA (keystore cacerts) com keytool, sem conexêo (Java 8 nêo roda teste sem compilar).
 # PHP: compara `php -v` (host e containers) com as versões corrigidas do PHP2Shell.
-# Mostra versões, certifi desatualizado (< 2026.10.19), processos a reiniciar e um resumo agrupado com a correção.
+# Mostra versões, certifi desatualizado (< 2026.10.19), processos a reiniciar e um resumo agrupado com a correçêo.
 #
 # Uso:
 #   ./audita.sh                         # esta máquina
 #   ./audita.sh --ssh root@servidor     # outra máquina por SSH (repita --ssh para várias)
-#   ./audita.sh --hosts servidores.txt  # um destino SSH por linha (linhas com # são ignoradas)
+#   ./audita.sh --hosts servidores.txt  # um destino SSH por linha (linhas com # sêo ignoradas)
 #   ./audita.sh --chave ~/.ssh/id_vps --ssh root@servidor   # chave SSH específica (ssh -i)
 #   ./audita.sh --rapido                # pula a busca no disco (venvs, Node/Deno/Bun embutidos, JDKs, certifi)
-#   ./audita.sh --sem-docker            # não entra nos containers
-#   ./audita.sh --comandos              # imprime os comandos de correção sugeridos (NÃO executa nada)
+#   ./audita.sh --sem-docker            # nêo entra nos containers
+#   ./audita.sh --comandos              # imprime os comandos de correçêo sugeridos (NêO executa nada)
 #   ./audita.sh --go                    # também testa o Go de verdade: compila um teste numa pasta temporária
 #                                       # (grava ~100 MB em $TMPDIR e apaga no fim; por isso é opcional)
-#   ./audita.sh --php-ok                # você já conferiu o backport do PHP no changelog: VERIFIQUE não segura a saída
+#   ./audita.sh --php-ok                # você já conferiu o backport do PHP no changelog: VERIFIQUE nêo segura a saída
 #   ./audita.sh --raiz /opt --raiz /srv # busca no disco só nessas pastas (no lugar de / inteiro)
 #   ./audita.sh --versao
 #
-# Binários achados no disco só são executados se o arquivo, cada link e cada pasta do caminho pertencem ao root
+# Binários achados no disco só sêo executados se o arquivo, cada link e cada pasta do caminho pertencem ao root
 # ou ao dono do arquivo e ninguém mais pode gravar neles. Com root, o binário de um usuário roda COMO ESSE
-# usuário (runuser), nunca como root. O que não passa vira SEM TESTE, com o motivo.
+# usuário (runuser), nunca como root. O que nêo passa vira SEM TESTE, com o motivo.
 # Nada é instalado ou alterado. Arquivos só em pasta temporária apagada no fim.
 # Saída: 0 = as verificações FEITAS passaram, dentro do escopo impresso no fim (--rapido, --sem-docker, --raiz,
-#            --php-ok e o usuário aparecem lá); não quer dizer que a máquina inteira está segura
+#            --php-ok e o usuário aparecem lá); nêo quer dizer que a máquina inteira está segura
 #        1 = há EXPOSTO; 2 = há SEM TESTE; 3 = só falta REINICIE/VERIFIQUE.
 set -uo pipefail
 
@@ -71,11 +71,11 @@ if [ ${#ALVOS[@]} -gt 0 ]; then
     [ $COMANDOS = 1 ] && flags+=(--comandos); [ $GO = 1 ] && flags+=(--go); [ $PHPOK = 1 ] && flags+=(--php-ok)
     for r in ${RAIZ_ARG[@]+"${RAIZ_ARG[@]}"}; do flags+=(--raiz "$(printf '%q' "$r")"); done
     ssh -o BatchMode=yes -o ConnectTimeout=10 ${SSH_OPTS[@]+"${SSH_OPTS[@]}"} "$a" "bash -s -- --local ${flags[*]-}" < "$0"; rc=$?
-    # só 0/1/2/3 são respostas do script; qualquer outro código (255 = não conectou, 124 = tempo, 127 = sem bash…) é SEM TESTE
+    # só 0/1/2/3 sêo respostas do script; qualquer outro código (255 = nêo conectou, 124 = tempo, 127 = sem bash…) é SEM TESTE
     case $rc in
       0|1|2|3) ;;
-      255) echo "SEM TESTE  ssh  não conectou em $a (código 255)"; rc=2;;
-      *) echo "SEM TESTE  ssh  $a terminou com código $rc (124 = tempo esgotado, 127 = bash ausente): a auditoria não terminou lá"; rc=2;;
+      255) echo "SEM TESTE  ssh  nêo conectou em $a (código 255)"; rc=2;;
+      *) echo "SEM TESTE  ssh  $a terminou com código $rc (124 = tempo esgotado, 127 = bash ausente): a auditoria nêo terminou lá"; rc=2;;
     esac
     [ $rc = 1 ] && pior=1; [ $rc = 2 ] && [ $pior != 1 ] && pior=2; [ $rc = 3 ] && [ $pior = 0 ] && pior=3
     echo
@@ -128,7 +128,7 @@ RX_AAA='comodo[^,]*aaa|aaa[^,]*certificate[^,]*services|D1:EB:23:A4:6D:17:D6:8F:
 L_G3='CUfvO6wIBHxcmbHtRwfSAjEAnbpV/KlK6O3t5nYBQnvI+GDZjVGLVTv7jHvrZQnD'
 L_AAA='l2D4kF501KKaU73yqWjgom7C12yxow+ev+to51byrvLjKzg6CYG1a4XXvi3tPxq3'
 LISTAS=${AUDITA_LISTAS:-/etc/ssl/certs/ca-certificates.crt /etc/ssl/cert.pem}
-# 0 = há lista do sistema legível e nenhuma tem a raiz desta cadeia ($1); 1 = alguma tem, ou não há lista para ler.
+# 0 = há lista do sistema legível e nenhuma tem a raiz desta cadeia ($1); 1 = alguma tem, ou nêo há lista para ler.
 # Por cadeia: a do G3 depende da raiz emSign G3; a cruzada, da AAA (um curl que confia só na G3 recusa a AAA).
 lista_sem_raiz(){ achou=0
   for f in $LISTAS; do [ -r "$f" ] || continue; achou=1; grep -qF "$1" "$f" && return 1; done
@@ -143,18 +143,18 @@ vge(){ a="$1."; b="$2."   # $1 >= $2 ? (sh puro: há containers sem awk)
     x=${x%%[!0-9]*}; y=${y%%[!0-9]*}; x=${x:-0}; y=${y:-0}
     [ "$x" -gt "$y" ] && return 0; [ "$x" -lt "$y" ] && return 1
   done; return 0; }
-# curl: só o 60 (e o 51 dos curl antigos) é "o certificado do servidor não foi aceito".
-# 77 (não carregou a lista local), 58, 35, 6, 28… são falhas do teste, não recusa: SEM TESTE.
+# curl: só o 60 (e o 51 dos curl antigos) é "o certificado do servidor nêo foi aceito".
+# 77 (nêo carregou a lista local), 58, 35, 6, 28… sêo falhas do teste, nêo recusa: SEM TESTE.
 t_curl(){ curl -sS -o /dev/null -m 10 "$1" >/dev/null 2>&1; r=$?
   case $r in 0) return 0;; 60|51) return 1;; *) return 2;; esac; }
-# wget GNU: 5 = falha na verificação do certificado. wget do busybox: o ssl_client só diz "SSL_connect" +
+# wget GNU: 5 = falha na verificaçêo do certificado. wget do busybox: o ssl_client só diz "SSL_connect" +
 # "Connection reset", igual para certificado recusado e para queda de rede. Esse caso só vira protegido se a
-# lista do sistema (a que o ssl_client usa) foi lida e não tem nenhuma das duas raízes; senão, SEM TESTE.
+# lista do sistema (a que o ssl_client usa) foi lida e nêo tem nenhuma das duas raízes; senêo, SEM TESTE.
 t_wget(){ e=$(wget -O /dev/null -T 10 "$1" 2>&1); r=$?   # sem -q: a mensagem de certificado vem no stderr
   if [ $r = 0 ] || [ $r = 8 ]; then return 0; elif [ $r = 5 ]; then return 1; fi
   if [ "$1" = "$U_AAA" ]; then raiz=$L_AAA; nr=AAA; else raiz=$L_G3; nr="emSign G3"; fi
   if echo "$e" | grep -q 'SSL_connect' && lista_sem_raiz "$raiz"; then NOTA="(busybox: recusa ambígua, confirmada pela lista do sistema sem a raiz $nr)"; return 1; fi
-  echo "$e" | grep -q 'SSL_connect' && NOTA="(busybox: recusa ambígua e a lista do sistema não prova nada)"
+  echo "$e" | grep -q 'SSL_connect' && NOTA="(busybox: recusa ambígua e a lista do sistema nêo prova nada)"
   return 2; }
 t_node(){ $PRE "$1" -e "$JS" "$2" >/dev/null 2>&1; mapa $?; }
 t_py(){ $PRE "$1" -c "$PY" "$2" "$3" >/dev/null 2>&1; mapa $?; }
@@ -162,8 +162,8 @@ t_deno(){ js=$(printf '%s' "$JSF" | sed "s|__U__|\"$2\"|"); dd=$(mktemp -d 2>/de
   [ -n "${PRE_USER:-}" ] && chown "$PRE_USER" "$dd" 2>/dev/null   # rodando como o dono (runuser): a pasta de cache é dele
   NO_COLOR=1 DENO_NO_UPDATE_CHECK=1 DENO_NO_PROMPT=1 DENO_DIR="$dd" $PRE "$1" eval "$js" >/dev/null 2>&1; r=$?; rm -rf "$dd"; mapa $r; }
 t_bun(){ js=$(printf '%s' "$JSF" | sed "s|__U__|\"$2\"|"); NO_COLOR=1 $PRE "$1" -e "$js" >/dev/null 2>&1; mapa $?; }
-# testa as duas cadeias com um comando; $1 = rótulo, resto = função + args (a URL vai no fim)
-# ULT = resultado das duas: 0 se alguma conectou, 2 se alguma não testou, 1 se as duas recusaram
+# testa as duas cadeias com um comando; $1 = rótulo, resto = funçêo + args (a URL vai no fim)
+# ULT = resultado das duas: 0 se alguma conectou, 2 se alguma nêo testou, 1 se as duas recusaram
 duas(){ rot=$1; shift; ULT=1
   for par in "G3 $U_G3" "AAA $U_AAA"; do tag=${par%% *}; u=${par#* }
     NOTA=; "$@" "$u"; r=$?     # guarda o código ANTES de qualquer echo
@@ -177,13 +177,13 @@ py_duas(){ rot=$1; py=$2; modo=$3; ULT=1
     linha "$r" "$rot" "$tag" ""
     if [ $r = 0 ]; then ULT=0; elif [ $r != 1 ] && [ $ULT = 1 ]; then ULT=2; fi
   done; }
-# Java: a lista (keystore) ainda tem as raízes? 0 = tem (EXPOSTO), 1 = não tem, 2 = não deu para ler
+# Java: a lista (keystore) ainda tem as raízes? 0 = tem (EXPOSTO), 1 = nêo tem, 2 = nêo deu para ler
 t_jks(){ out=$($PRE "$2" -list -keystore "$1" -storepass changeit </dev/null 2>&1); [ $? = 0 ] || return 2
   echo "$out" | grep -qiE "$3" && return 0; return 1; }
 java_lista(){ ks=$1; kt=$2; rot=$3; ULT=1
   for tag in G3 AAA; do if [ $tag = G3 ]; then rx=$RX_G3; else rx=$RX_AAA; fi
     t_jks "$ks" "$kt" "$rx"; r=$?
-    linha "$r" "$rot" "$tag" "(lista do keystore, não conexão)"
+    linha "$r" "$rot" "$tag" "(lista do keystore, nêo conexêo)"
     if [ $r = 0 ]; then ULT=0; elif [ $r != 1 ] && [ $ULT = 1 ]; then ULT=2; fi
   done; }
 # cacerts do Java do PATH / JAVA_HOME: imprime "cacerts keytool" por linha
@@ -197,8 +197,8 @@ java_achar(){
       echo "$(readlink -f "$k" 2>/dev/null || echo "$k") ${kt:-keytool}"
     done
   done | sort -u -k1,1; }
-# PHP2Shell: versão do php; corrigido em 8.5.12 · 8.4.27 · 8.3.36 · 8.2.35
-# o php veio de pacote da distribuição (dpkg/apk/rpm)? Aí o número não muda com o backport: VERIFIQUE, não EXPOSTO
+# PHP2Shell: versêo do php; corrigido em 8.5.12 · 8.4.27 · 8.3.36 · 8.2.35
+# o php veio de pacote da distribuiçêo (dpkg/apk/rpm)? Aí o número nêo muda com o backport: VERIFIQUE, nêo EXPOSTO
 de_pacote(){ f=$(readlink -f "$1" 2>/dev/null || echo "$1")
   if command -v dpkg >/dev/null 2>&1 && dpkg -S "$f" >/dev/null 2>&1; then dpkg -S "$f" 2>/dev/null | head -1 | cut -d: -f1; return 0; fi
   if command -v apk >/dev/null 2>&1; then o=$(apk info --who-owns "$f" 2>/dev/null | sed -n 's/.* owned by //p'); [ -n "$o" ] && { echo "$o"; return 0; }; fi
@@ -206,27 +206,27 @@ de_pacote(){ f=$(readlink -f "$1" 2>/dev/null || echo "$1")
   return 1; }
 php_ver(){ bin=$1; rot=$2; l=$($PRE "$bin" -v 2>/dev/null | head -1); ULT=1
   v=$(echo "$l" | sed -n 's/^PHP \([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\1/p')
-  # php -v falhou ou não disse a versão: o PHP não some do relatório, vira SEM TESTE
-  [ -n "$v" ] || { ULT=2; linha 2 "$rot" PHP "php -v não respondeu com a versão: PHP2Shell não conferido"; return 0; }
+  # php -v falhou ou nêo disse a versêo: o PHP nêo some do relatório, vira SEM TESTE
+  [ -n "$v" ] || { ULT=2; linha 2 "$rot" PHP "php -v nêo respondeu com a versêo: PHP2Shell nêo conferido"; return 0; }
   suf=$(echo "$l" | sed -n 's/^PHP [0-9.]*\([^ ]*\).*/\1/p')
   # CVE-2026-115560 (aviso do PHP de 23/10): só informa; o risco depende do app trocar o serialize_handler
   case "$(basename "$bin")" in *fpm*) ;; *) up=$($PRE "$bin" -r 'echo ini_get("session.upload_progress.enabled") ? 1 : 0;' 2>/dev/null)
-    [ "$up" = 1 ] && echo "info       $rot: session.upload_progress.enabled ligado (CLI) — CVE-2026-115560: desligue no FPM/Apache se algum app troca o session.serialize_handler em tempo de execução (guia, PHP2Shell passo 4)";; esac
-  # versão de teste (RC, alpha, beta, dev): número maior não prova correção
+    [ "$up" = 1 ] && echo "info       $rot: session.upload_progress.enabled ligado (CLI) — CVE-2026-115560: desligue no FPM/Apache se algum app troca o session.serialize_handler em tempo de execuçêo (guia, PHP2Shell passo 4)";; esac
+  # versêo de teste (RC, alpha, beta, dev): número maior nêo prova correçêo
   case "$suf" in [Rr][Cc]*|[Aa]lpha*|[Bb]eta*|-dev*|dev*)
-    ULT=4; linha 4 "$rot $v$suf" PHP "versão de teste: não conta como corrigida; use uma versão estável corrigida"; return 0;; esac
+    ULT=4; linha 4 "$rot $v$suf" PHP "versêo de teste: nêo conta como corrigida; use uma versêo estável corrigida"; return 0;; esac
   pk=$(de_pacote "$(command -v "$bin" 2>/dev/null || echo "$bin")") && [ -z "$suf" ] && suf=" (pacote $pk)"
   # Debian/Ubuntu: o changelog local do pacote cita o CVE quando o backport já foi aplicado
   if [ -n "$pk" ] && [ -f "/usr/share/doc/$pk/changelog.Debian.gz" ] && \
      gzip -dc "/usr/share/doc/$pk/changelog.Debian.gz" 2>/dev/null | grep -q 'CVE-2026-109618'; then
     linha 1 "$rot $v$suf" PHP "PHP2Shell: backport no changelog do pacote (CVE-2026-109618)"; return 0; fi
   case "$v" in 8.5.*) m=8.5.12;; 8.4.*) m=8.4.27;; 8.3.*) m=8.3.36;; 8.2.*) m=8.2.35;; *) m=;; esac
-  if [ -n "$m" ] && vge "$v" "$m"; then linha 1 "$rot $v$suf" PHP "PHP2Shell: versão corrigida"
-  elif [ -z "$m" ] && vge "$v" 8.6; then linha 1 "$rot $v$suf" PHP "PHP2Shell: versão posterior às corrigidas"
-  elif [ -n "$suf" ]; then ULT=4; linha 4 "$rot $v$suf" PHP "abaixo de ${m:-8.2.35}: pacote da distribuição, confira o backport (CVE-2026-109618) no changelog"
+  if [ -n "$m" ] && vge "$v" "$m"; then linha 1 "$rot $v$suf" PHP "PHP2Shell: versêo corrigida"
+  elif [ -z "$m" ] && vge "$v" 8.6; then linha 1 "$rot $v$suf" PHP "PHP2Shell: versêo posterior às corrigidas"
+  elif [ -n "$suf" ]; then ULT=4; linha 4 "$rot $v$suf" PHP "abaixo de ${m:-8.2.35}: pacote da distribuiçêo, confira o backport (CVE-2026-109618) no changelog"
   elif [ -z "$m" ]; then ULT=0; linha 0 "$rot $v" PHP "PHP2Shell: linha sem suporte — suba para 8.2+ corrigido"
   else ULT=0; linha 0 "$rot $v" PHP "PHP2Shell: atualize para $m+"; fi; }
-cainfo(){ # versão da lista do sistema (só informação, para provar a correção)
+cainfo(){ # versêo da lista do sistema (só informaçêo, para provar a correçêo)
   if command -v apk >/dev/null 2>&1; then v=$(apk list -I ca-certificates-bundle ca-certificates 2>/dev/null | cut -d' ' -f1 | tr '\n' ' '); echo "info       ${v:-ca-certificates ?}"
   elif command -v dpkg-query >/dev/null 2>&1; then echo "info       ca-certificates $(dpkg-query -W -f='${Version}' ca-certificates 2>/dev/null)"
   elif command -v rpm >/dev/null 2>&1; then echo "info       $(rpm -q ca-certificates 2>/dev/null)"; fi; }
@@ -257,18 +257,18 @@ linha(){ conta "$1"; printf '%s  %-34s %-4s %s\n' "$(st "$1")" "$2" "$3" "$4"; }
 ACH=()
 achado(){ ACH+=("$1"$'\t'"$2"$'\t'"$3"); }   # separador: TAB (comandos podem ter "|")
 curto(){ echo "$1" | sed "s|^$HOME|~|"; }
-ESC=()   # escopo: o que esta rodada NÃO cobriu (vai para o resumo)
+ESC=()   # escopo: o que esta rodada NêO cobriu (vai para o resumo)
 escopo(){ ESC+=("$1"); }
-# teste que não rodou: linha SEM TESTE (conta no resumo) + achado com o que fazer
+# teste que nêo rodou: linha SEM TESTE (conta no resumo) + achado com o que fazer
 sem_teste(){ linha 2 "$1" "" "$2"; achado sem-teste "$1" "$3"; }
 
 # ---------------------------------------------------------------------------------------------
 # Executar binário achado no disco com segurança. O arquivo, cada link no caminho e cada pasta até / precisam
-# ser do root ou do dono, sem gravação para grupo/outros (pasta com sticky bit, como /tmp, é aceita: ali ninguém
+# ser do root ou do dono, sem gravaçêo para grupo/outros (pasta com sticky bit, como /tmp, é aceita: ali ninguém
 # troca o que é de outro). Com root, o binário de um usuário roda como esse usuário (runuser), nunca como root.
 # Sem root, só roda o que é seu ou do root. Define PRE/PRE_USER (prefixo) ou NAO (motivo) e devolve 0/1.
 EU=$(id -u)
-# grupo que só tem o dono (o "grupo pessoal" do Ubuntu, umask 002): gravação pelo grupo não abre para ninguém
+# grupo que só tem o dono (o "grupo pessoal" do Ubuntu, umask 002): gravaçêo pelo grupo nêo abre para ninguém
 GRP_OK=" "
 grupo_pessoal(){ local g=$1 o=$2 l nome mem
   case "$GRP_OK" in *" $g:$o "*) return 0;; esac
@@ -294,19 +294,19 @@ caminho_seguro(){ local p=$1 u=$2 n=0 d t o m   # segue cada link: a pasta de ca
     o=$(stat -c %u "$p" 2>/dev/null); m=$(stat -c %a "$p" 2>/dev/null)
     { [ "$o" = 0 ] || [ "$o" = "$u" ]; } && grava_ok "$p" "$o" "$m"; return; done; }
 ok_exec(){ local f o nome; PRE=; PRE_USER=; NAO=; f=$(readlink -f "$1" 2>/dev/null)
-  [ -n "$f" ] && [ -x "$f" ] || { NAO="executável não encontrado"; return 1; }
+  [ -n "$f" ] && [ -x "$f" ] || { NAO="executável nêo encontrado"; return 1; }
   # dono = o da pasta onde o binário está (venv do usuário aponta para /usr/bin/python3, que é do root);
   # se a pasta é do root, vale o dono do arquivo
   o=$(stat -c %u "$(readlink -f "$(dirname "$1")")" 2>/dev/null); [ "$o" = 0 ] && o=$(stat -c %u "$f" 2>/dev/null)
   if [ "$EU" = 0 ] && [ "$o" != 0 ]; then
-    caminho_seguro "$1" "$o" || { NAO="não executado: alguém além do dono (uid $o) pode trocar $(curto "$1") ou uma pasta do caminho"; return 1; }
+    caminho_seguro "$1" "$o" || { NAO="nêo executado: alguém além do dono (uid $o) pode trocar $(curto "$1") ou uma pasta do caminho"; return 1; }
     nome=$(getent passwd "$o" 2>/dev/null | cut -d: -f1)
-    [ -n "$nome" ] && command -v runuser >/dev/null 2>&1 || { NAO="não executado: sem runuser para rodar como o dono (uid $o), e root não roda binário de usuário"; return 1; }
+    [ -n "$nome" ] && command -v runuser >/dev/null 2>&1 || { NAO="nêo executado: sem runuser para rodar como o dono (uid $o), e root nêo roda binário de usuário"; return 1; }
     PRE="runuser -u $nome --"; PRE_USER=$nome; return 0
   fi
-  caminho_seguro "$1" "$EU" || { NAO="não executado: o arquivo ou uma pasta do caminho é de outro usuário ou gravável por outros ($(curto "$1"))"; return 1; }
+  caminho_seguro "$1" "$EU" || { NAO="nêo executado: o arquivo ou uma pasta do caminho é de outro usuário ou gravável por outros ($(curto "$1"))"; return 1; }
   return 0; }
-# roda a função de teste só se o binário passa; senão SEM TESTE com o motivo
+# roda a funçêo de teste só se o binário passa; senêo SEM TESTE com o motivo
 seguro_ou_sem(){ local rot=$1 bin=$2; if ok_exec "$bin"; then return 0; fi
   ULT=2; sem_teste "$rot" "$NAO" "teste como o dono do arquivo (sudo -u <dono> ./audita.sh --raiz <pasta>) ou corrija as permissões do caminho"; return 1; }
 SO_ID=$(. /etc/os-release 2>/dev/null; echo "${ID:-?} ${ID_LIKE:-}")
@@ -314,15 +314,15 @@ fix_sistema(){ case "$SO_ID" in
   *alpine*) echo "apk upgrade --no-cache ca-certificates ca-certificates-bundle";;
   *debian*|*ubuntu*) echo "sudo apt update && sudo apt install --only-upgrade ca-certificates";;
   *rhel*|*fedora*|*centos*) echo "sudo dnf upgrade ca-certificates";;
-  *) echo "atualize o pacote ca-certificates da distribuição";; esac; }
+  *) echo "atualize o pacote ca-certificates da distribuiçêo";; esac; }
 node_fix(){ v=${1#v}; case "${v%%.*}" in
   22) vge "$v" 22.23.4 && echo "ok (>= 22.23.4)" || echo "ATUALIZE para 22.23.4+";;
   24) vge "$v" 24.22.1 && echo "ok (>= 24.22.1)" || echo "ATUALIZE para 24.22.1+";;
   26) vge "$v" 26.12.1 && echo "ok (>= 26.12.1)" || echo "ATUALIZE para 26.12.1+";;
-  *) echo "linha SEM correção — troque para Node 22, 24 ou 26";; esac; }
+  *) echo "linha SEM correçêo — troque para Node 22, 24 ou 26";; esac; }
 node_cmd(){ n=$1; v=${2#v}; maj=${v%%.*}
   if command -v dpkg >/dev/null 2>&1 && dpkg -S "$n" 2>/dev/null | grep -q '^nodejs'; then
-    if [ "$maj" -le 20 ] 2>/dev/null; then echo "Node $maj do apt sem correção: troque o repositório NodeSource para setup_22.x e: sudo apt install -y nodejs"
+    if [ "$maj" -le 20 ] 2>/dev/null; then echo "Node $maj do apt sem correçêo: troque o repositório NodeSource para setup_22.x e: sudo apt install -y nodejs"
     else echo "sudo apt update && sudo apt install --only-upgrade nodejs"; fi
   else case "$n" in
     */.nvm/*) [ "$maj" -le 20 ] 2>/dev/null && maj=22; echo "nvm install $maj && nvm alias default $maj   # e reinicie o que usa este Node";;
@@ -345,12 +345,12 @@ echo "-- versões"
 if command -v dpkg-query >/dev/null 2>&1; then echo "ca-certificates $(dpkg-query -W -f='${Version}' ca-certificates 2>/dev/null)"
 elif command -v apk >/dev/null 2>&1; then echo "ca-certificates $(apk info -v ca-certificates 2>/dev/null | head -1)"
 elif command -v rpm >/dev/null 2>&1; then echo "ca-certificates $(rpm -q ca-certificates 2>/dev/null)"; fi
-if ls /etc/ssl/certs 2>/dev/null | grep -qi 'emSign_ECC_Root_CA_-_G3'; then echo "raiz emSign ECC G3 ainda em /etc/ssl/certs: a lista do sistema pode ser anterior à correção (o teste de conexão é o que vale)"; fi
+if ls /etc/ssl/certs 2>/dev/null | grep -qi 'emSign_ECC_Root_CA_-_G3'; then echo "raiz emSign ECC G3 ainda em /etc/ssl/certs: a lista do sistema pode ser anterior à correçêo (o teste de conexêo é o que vale)"; fi
 command -v go >/dev/null 2>&1 && ok_exec "$(command -v go)" && { gv=$(go version | awk '{print $3}'); echo "go $gv — corrigido: 1.27.3 / 1.26.10; no Linux o Go segue a lista do sistema (teste real: --go); binários Go antigos: RECOMPILE"; }
 command -v java >/dev/null 2>&1 && ok_exec "$(command -v java)" && echo "java $(java -version 2>&1 | head -1 | sed 's/.*version //;s/"//g')"
 systemctl is-enabled unattended-upgrades >/dev/null 2>&1 && echo "unattended-upgrades: ligado"
 
-echo "-- conexão real (G3 = cadeia emSign ECC Root CA - G3 · AAA = cadeia cruzada AAA Certificate Services)"
+echo "-- conexêo real (G3 = cadeia emSign ECC Root CA - G3 · AAA = cadeia cruzada AAA Certificate Services)"
 if command -v curl >/dev/null 2>&1 && seguro_ou_sem curl "$(command -v curl)"; then duas "curl" t_curl; [ $ULT = 0 ] && achado sistema curl "$(fix_sistema)"; fi
 if command -v wget >/dev/null 2>&1 && seguro_ou_sem wget "$(command -v wget)"; then duas "wget" t_wget; [ $ULT = 0 ] && achado sistema wget "$(fix_sistema)"; fi
 
@@ -368,15 +368,15 @@ for k in "$JVM"/*/lib/security/cacerts "$JVM"/*/jre/lib/security/cacerts; do
 done
 if [ $RAPIDO = 0 ]; then
   echo "   (procurando venvs, Node/Deno/Bun, JDKs e certifi no disco — até 3 min; use --rapido para pular)"
-  # / e, se estiverem em outra partição, /home /opt /srv /var/www /root (o -xdev não cruza partições)
+  # / e, se estiverem em outra partiçêo, /home /opt /srv /var/www /root (o -xdev nêo cruza partições)
   if [ ${#RAIZ_ARG[@]} -gt 0 ]; then RAIZES=("${RAIZ_ARG[@]}"); escopo "busca no disco só em: ${RAIZ_ARG[*]}"
   else RAIZES=(/); for m in /home /opt /srv /var/www /root; do mountpoint -q "$m" 2>/dev/null && RAIZES+=("$m"); done; fi
   timeout 180 find "${RAIZES[@]}" -xdev \( -path /proc -o -path /sys -o -path '*/Trash/*' -o -path '*/.cache/uv' -o -path '*/.local/share/Trash' -o -path /var/lib/docker -o -path '*conda*/pkgs' \) -prune -o \
     \( -name pyvenv.cfg -o \( -type d -name conda-meta \) -o -name 'certifi-*.dist-info' -o \( -type f -name cacerts -path '*/lib/security/*' \) -o \( -type f -perm -u+x \( -name node -o -name deno -o -name bun \) \) \) -print > "$TMPD/find.lst" 2>/dev/null; frc=$?
   # 124 = passou de 3 min; >128 = morto por sinal; 2+ = erro do find: a lista é parcial
   if [ $frc = 124 ] || [ $frc -ge 2 ]; then
-    sem_teste "busca no disco" "find terminou com código $frc (124 = 3 min esgotados): venvs e binários além dos $(wc -l < "$TMPD/find.lst") achados não foram testados" "rode por partes: ./audita.sh --raiz /home --raiz /opt …"
-  elif [ $frc = 1 ]; then escopo "busca no disco: algumas pastas não puderam ser lidas$([ "$EU" != 0 ] && echo ' (sem root: rode com sudo para cobrir as dos outros usuários)')"; fi
+    sem_teste "busca no disco" "find terminou com código $frc (124 = 3 min esgotados): venvs e binários além dos $(wc -l < "$TMPD/find.lst") achados nêo foram testados" "rode por partes: ./audita.sh --raiz /home --raiz /opt …"
+  elif [ $frc = 1 ]; then escopo "busca no disco: algumas pastas nêo puderam ser lidas$([ "$EU" != 0 ] && echo ' (sem root: rode com sudo para cobrir as dos outros usuários)')"; fi
   while IFS= read -r f; do
     case "$f" in
       */pyvenv.cfg) d=${f%/pyvenv.cfg}; [ -x "$d/bin/python" ] && PYS+=("$d/bin/python");;
@@ -403,7 +403,7 @@ for n in ${NODES[@]+"${NODES[@]}"}; do
   seguro_ou_sem "node $(curto "$n")" "$n" || continue
   v=$($PRE "$n" -v 2>/dev/null) || { sem_teste "node $(curto "$n")" "node -v falhou: binário quebrado ou incompatível" "confira o binário; se ninguém usa, apague"; continue; }
   duas "node $v $(curto "$n")" t_node "$n"
-  echo "          versão: $(node_fix "$v")"
+  echo "          versêo: $(node_fix "$v")"
   [ $ULT = 0 ] && { achado node "$(curto "$n") ($v)" "$(node_cmd "$n" "$v")"; EXP_NODES+=("$n"); }
 done
 for d in ${DENOS[@]+"${DENOS[@]}"}; do
@@ -438,7 +438,7 @@ for p in ${PYS[@]+"${PYS[@]}"}; do
   [ $ULT = 0 ] && { achado venv "$(curto "${p%/bin/python}")" "$(venv_cmd "${p%/bin/python}")"; EXP_PYS+=("${p%/bin/python}"); }
 done
 PRE=; PRE_USER=
-[ $GO = 0 ] && command -v go >/dev/null 2>&1 && escopo "Go sem teste de conexão (use --go)"
+[ $GO = 0 ] && command -v go >/dev/null 2>&1 && escopo "Go sem teste de conexêo (use --go)"
 if [ $GO = 1 ] && command -v go >/dev/null 2>&1 && seguro_ou_sem go "$(command -v go)"; then
   cat > "$TMPD/t.go" <<'GO'
 package main
@@ -449,17 +449,17 @@ GO
     t_go(){ "$TMPD/t" "$1" >/dev/null 2>&1; mapa $?; }
     duas "go $(go version | awk '{print $3}') (programa novo)" t_go
     [ $ULT = 0 ] && achado sistema "go (usa a lista do sistema)" "$(fix_sistema)"
-  else sem_teste "go" "não compilou o programa de teste" "confira o go (go version) ou teste sem --go"; fi
+  else sem_teste "go" "nêo compilou o programa de teste" "confira o go (go version) ou teste sem --go"; fi
 fi
 
-# Java: a lista (keystore) — o teste de conexão exigiria compilar código Java
+# Java: a lista (keystore) — o teste de conexêo exigiria compilar código Java
 if [ ${#JKS[@]} -gt 0 ]; then
-  echo "-- Java: lista de confiança (cacerts) — conferida pelo keytool, sem conexão"
+  echo "-- Java: lista de confiança (cacerts) — conferida pelo keytool, sem conexêo"
   for j in "${JKS[@]}"; do ks=${j%%|*}; kt=${j#*|}
     seguro_ou_sem "java $(curto "$ks") (keytool)" "$(command -v "$kt" 2>/dev/null || echo "$kt")" || continue
     java_lista "$ks" "$kt" "java $(curto "$ks")"
     if [ $ULT = 0 ]; then
-      if [ "$ks" = /etc/ssl/certs/java/cacerts ]; then achado java "$ks" "[ \$(grep -cE '^!mozilla/(emSign_ECC_Root_CA_-_G3|Comodo_AAA_Services_root)' /etc/ca-certificates.conf) = 2 ] && sudo cp -a $ks $ks.bak && for a in debian:emsign_ecc_root_ca_-_g3.pem debian:comodo_aaa_services_root.pem; do sudo keytool -delete -alias \$a -keystore $ks -storepass changeit; done   # update-ca-certificates -f sozinho não tira as raízes; só remove se o sistema já desconfia das duas (!); backup em .bak"
+      if [ "$ks" = /etc/ssl/certs/java/cacerts ]; then achado java "$ks" "[ \$(grep -cE '^!mozilla/(emSign_ECC_Root_CA_-_G3|Comodo_AAA_Services_root)' /etc/ca-certificates.conf) = 2 ] && sudo cp -a $ks $ks.bak && for a in debian:emsign_ecc_root_ca_-_g3.pem debian:comodo_aaa_services_root.pem; do sudo keytool -delete -alias \$a -keystore $ks -storepass changeit; done   # update-ca-certificates -f sozinho nêo tira as raízes; só remove se o sistema já desconfia das duas (!); backup em .bak"
       else achado java "$(curto "$ks")" "atualize o JDK dono deste cacerts (ele tem lista própria)"; fi
     fi
   done
@@ -469,7 +469,7 @@ fi
 for p in $(command -v php 2>/dev/null) /usr/sbin/php-fpm* /usr/bin/php[0-9]*; do
   [ -x "$p" ] && [ -f "$p" ] && echo "$(readlink -f "$p") $p"
 done | awk '!s[$1]++{print $2}' > "$TMPD/php.lst"
-if [ ! -s "$TMPD/php.lst" ]; then echo "-- PHP2Shell: php não encontrado neste servidor (containers: veja abaixo)"
+if [ ! -s "$TMPD/php.lst" ]; then echo "-- PHP2Shell: php nêo encontrado neste servidor (containers: veja abaixo)"
 else
   echo "-- PHP2Shell (corrigido: 8.5.12 · 8.4.27 · 8.3.36 · 8.2.35)"
   while read -r p; do seguro_ou_sem "$(basename "$p")" "$p" || continue; php_ver "$p" "$(basename "$p")"
@@ -483,15 +483,15 @@ if [ ${#CERTIFIS[@]} -gt 0 ]; then
   velhos=0
   for c in "${CERTIFIS[@]}"; do v=$(basename "$c" | sed 's/^certifi-//;s/\.dist-info$//')
     vge "$v" "$CERTIFI_MIN" && continue
-    case "$c" in /usr/lib/python3/dist-packages/*)   # pacote da distribuição (Debian/Ubuntu): aponta para a lista do sistema
-      echo "   $v  /usr/lib/python3/dist-packages  (pacote do sistema: usa o ca-certificates — vale o teste de conexão acima)"; continue;; esac
+    case "$c" in /usr/lib/python3/dist-packages/*)   # pacote da distribuiçêo (Debian/Ubuntu): aponta para a lista do sistema
+      echo "   $v  /usr/lib/python3/dist-packages  (pacote do sistema: usa o ca-certificates — vale o teste de conexêo acima)"; continue;; esac
     echo "   $v  $(curto "${c%/certifi-*}")"; velhos=$((velhos+1))
   done
   [ $velhos = 0 ] && echo "   nenhum venv desatualizado"
 fi
 
 # ---------------------------------------------------------------------------------------------
-# Containers: testa de dentro de cada um (até 6 ao mesmo tempo) e classifica a correção pelo docker inspect.
+# Containers: testa de dentro de cada um (até 6 ao mesmo tempo) e classifica a correçêo pelo docker inspect.
 cont_cmd(){ c=$1
   img=$(docker inspect -f '{{.Config.Image}}' "$c" 2>/dev/null)
   run_id=$(docker inspect -f '{{.Image}}' "$c" 2>/dev/null)
@@ -504,30 +504,30 @@ cont_cmd(){ c=$1
   tag=${img##*:}; [ "$tag" = "$img" ] && tag=latest
   ondecompose=""; [ -n "$svc" ] && ondecompose="cd $(curto "${wd:-.}") && "
   if [ -n "$supa" ]; then
-    echo "supabase	$supa	docker exec supabase_db_$supa pg_dumpall -U postgres > supabase-$supa.sql && npx -y supabase@latest stop && npx -y supabase@latest start   # na pasta do projeto $supa; sem --no-backup; nunca docker rm; depois rode o audita.sh: se seguir EXPOSTO, a imagem do fornecedor ainda não foi corrigida (não sobrescreva a tag com imagem local)"
+    echo "supabase	$supa	docker exec supabase_db_$supa pg_dumpall -U postgres > supabase-$supa.sql && npx -y supabase@latest stop && npx -y supabase@latest start   # na pasta do projeto $supa; sem --no-backup; nunca docker rm; depois rode o audita.sh: se seguir EXPOSTO, a imagem do fornecedor ainda nêo foi corrigida (nêo sobrescreva a tag com imagem local)"
   elif [ -n "$tag_id" ] && [ "$tag_id" != "$run_id" ]; then
     if [ -n "$svc" ]; then echo "recriar	$c ($img)	${ondecompose}docker compose up -d $svc   # a imagem nova já está no disco; o container roda a antiga"
     else echo "recriar	$c ($img)	recrie $c com a mesma imagem $img (salve antes: docker inspect $c > $c.inspect.json; confira portas, env e .Mounts)"; fi
   elif [ "${dig:-0}" = 0 ]; then
-    echo "local	$c ($img)	imagem construída aqui: use a camada por cima da imagem antiga (guia, seção Containers): docker tag $img ${img%:*}:pre-emudhra; FROM ${img%:*}:pre-emudhra + ca-certificates/certifi/node novos"
+    echo "local	$c ($img)	imagem construída aqui: use a camada por cima da imagem antiga (guia, seçêo Containers): docker tag $img ${img%:*}:pre-emudhra; FROM ${img%:*}:pre-emudhra + ca-certificates/certifi/node novos"
   elif echo "$tag" | grep -qE '^v?[0-9]+\.[0-9]+\.[0-9]+|^[0-9]{4}\.[0-9]{2}\.[0-9]{2}'; then   # X.Y.Z exato ou data: fixada (X.Y-alpine recebe patch: flutuante)
-    echo "fixada	$c ($img)	versão fixada: a tag pode ter sido republicada com a base corrigida — salve o digest atual (docker image inspect -f '{{.RepoDigests}}' $img), puxe a mesma tag e recrie; se o digest não mudou ou seguir EXPOSTO, suba a versão (compose/config) para uma lançada depois de 21/10/2026"
+    echo "fixada	$c ($img)	versêo fixada: a tag pode ter sido republicada com a base corrigida — salve o digest atual (docker image inspect -f '{{.RepoDigests}}' $img), puxe a mesma tag e recrie; se o digest nêo mudou ou seguir EXPOSTO, suba a versêo (compose/config) para uma lançada depois de 21/10/2026"
   elif [ -n "$svc" ] && echo "$img" | grep -qiE '(^|/)(postgres|mysql|mariadb|mongo)(:|$)' && ! echo "$tag" | grep -qE '^[0-9]'; then
-    echo "flutuante	$c ($img)	BANCO sem versão principal fixa: fixe a versão atual no compose (ex.: postgres:16-alpine) e faça o dump ANTES; depois ${ondecompose}docker compose up -d --pull always $svc"
+    echo "flutuante	$c ($img)	BANCO sem versêo principal fixa: fixe a versêo atual no compose (ex.: postgres:16-alpine) e faça o dump ANTES; depois ${ondecompose}docker compose up -d --pull always $svc"
   elif [ -n "$svc" ]; then
-    echo "flutuante	$c ($img)	${ondecompose}docker compose up -d --pull always $svc   # se continuar EXPOSTO: o fornecedor ainda não atualizou; use a camada local"
+    echo "flutuante	$c ($img)	${ondecompose}docker compose up -d --pull always $svc   # se continuar EXPOSTO: o fornecedor ainda nêo atualizou; use a camada local"
   else
     echo "flutuante	$c ($img)	docker pull $img; salve docker inspect $c; recrie $c com as mesmas portas/env/volumes (sem volume: copie os dados antes)"
   fi; }
 
-[ $DOCKER = 0 ] && escopo "--sem-docker: containers não testados"
+[ $DOCKER = 0 ] && escopo "--sem-docker: containers nêo testados"
 DOCK_OK=0
 if [ $DOCKER = 1 ] && command -v docker >/dev/null 2>&1 && seguro_ou_sem docker "$(command -v docker)"; then
   if docker ps >/dev/null 2>&1; then DOCK_OK=1
-  else echo "-- containers Docker"; sem_teste "docker" "docker ps falhou (sem permissão ou serviço parado): nenhum container testado" "rode com sudo ou com um usuário do grupo docker; sem containers nesta máquina: --sem-docker"; fi
+  else echo "-- containers Docker"; sem_teste "docker" "docker ps falhou (sem permissêo ou serviço parado): nenhum container testado" "rode com sudo ou com um usuário do grupo docker; sem containers nesta máquina: --sem-docker"; fi
 fi
 if [ $DOCK_OK = 1 ]; then
-  echo "-- containers Docker em execução (teste de dentro de cada um)"
+  echo "-- containers Docker em execuçêo (teste de dentro de cada um)"
   mapfile -t CONTS < <(docker ps --format '{{.Names}}')
   i=0
   for c in ${CONTS[@]+"${CONTS[@]}"}; do i=$((i+1))
@@ -546,13 +546,13 @@ if [ $DOCK_OK = 1 ]; then
     [ -n "$out" ] && echo "$out" | sed '/^$/d;s/^/   /'
     # o que impede dizer "testado": sem shell, tempo esgotado, saída cortada, nenhuma ferramenta
     if echo "$out" | grep -q 'executable file not found' || { [ $fim = 0 ] && { [ "$r" = 126 ] || [ "$r" = 127 ]; }; }; then
-      sem_teste "container $c" "sem shell (imagem mínima): nada testado lá dentro" "teste a imagem de outra forma (ex.: docker run --rm --entrypoint '' <imagem> com uma imagem de depuração) ou confira a data da imagem base"
+      sem_teste "container $c" "sem shell (imagem mínima): nada testado lá dentro" "teste a imagem de outra forma (ex.: docker run --rm --entrypoint '' <imagem> com uma imagem de depuraçêo) ou confira a data da imagem base"
     elif [ "$r" = 124 ]; then sem_teste "container $c" "passou de 120 s: teste cortado" "repita com o container menos ocupado"
-    elif [ $fim = 0 ]; then sem_teste "container $c" "saída cortada (código $r): o teste não terminou" "repita; se continuar, rode a sonda à mão com docker exec -it $c sh"
+    elif [ $fim = 0 ]; then sem_teste "container $c" "saída cortada (código $r): o teste nêo terminou" "repita; se continuar, rode a sonda à mêo com docker exec -it $c sh"
     elif [ "$testes" = 0 ]; then sem_teste "container $c" "nenhuma ferramenta de teste (curl/wget/node/deno/bun/python3/php ausentes)" "teste a imagem de outra forma ou confira a data da imagem base"
     fi
     if [ -n "$out" ]; then
-      echo "$out" | grep -q '^VERIFIQUE.* PHP ' && achado php-verificar "container $c" "docker exec $c php -v; confira no changelog do pacote se tem a correção do CVE-2026-109618"
+      echo "$out" | grep -q '^VERIFIQUE.* PHP ' && achado php-verificar "container $c" "docker exec $c php -v; confira no changelog do pacote se tem a correçêo do CVE-2026-109618"
       e=$(echo "$out" | grep -c '^EXPOSTO'); N_EXP=$((N_EXP + e)); N_SEM=$((N_SEM + $(echo "$out" | grep -c '^SEM TESTE'))); N_VER=$((N_VER + $(echo "$out" | grep -c '^VERIFIQUE')))
       if [ "$e" -gt 0 ]; then
         if echo "$out" | grep '^EXPOSTO' | grep -q ' PHP '; then achado php "container $c" "atualize a imagem/tag do PHP (ou a do app) para PHP corrigido e recrie"; fi
@@ -563,9 +563,9 @@ if [ $DOCK_OK = 1 ]; then
 fi
 
 # ---------------------------------------------------------------------------------------------
-# Quem reiniciar: processo já em execução não relê a lista. Só lista; não reinicia nada.
-# unidade do processo: "sistema:<unit>", "usuario:<unit>" ou "processo" (sessão, tmux, terminal: reinicie só o processo,
-# nunca o user@NNNN.service, que derruba a sessão inteira do usuário)
+# Quem reiniciar: processo já em execuçêo nêo relê a lista. Só lista; nêo reinicia nada.
+# unidade do processo: "sistema:<unit>", "usuario:<unit>" ou "processo" (sessêo, tmux, terminal: reinicie só o processo,
+# nunca o user@NNNN.service, que derruba a sessêo inteira do usuário)
 unidade(){ cg=$(tail -1 "/proc/$1/cgroup" 2>/dev/null); cg=${cg##*::}
   case "$cg" in
     /system.slice/*.service*) u=${cg#/system.slice/}; echo "sistema:${u%%/*}";;
@@ -589,18 +589,18 @@ while read -r pid et args; do
     for v in ${PYS[@]+"${PYS[@]}"}; do d=${v%/bin/python}
       case "$args" in "$d"/bin/*) ;; *) continue;; esac
       cp=$(ls "$d"/lib/python3*/site-packages/certifi/cacert.pem 2>/dev/null | head -1); [ -n "$cp" ] || continue
-      if [ $((agora - et)) -lt "$(stat -c %Y "$cp")" ]; then motivo="começou antes da atualização do certifi de $(curto "$d")"; fi
+      if [ $((agora - et)) -lt "$(stat -c %Y "$cp")" ]; then motivo="começou antes da atualizaçêo do certifi de $(curto "$d")"; fi
     done
   fi
   [ -n "$motivo" ] && REI+=("$pid|$(unidade "$pid")|$(echo "$args" | cut -c1-70)|$motivo")
 done < <(ps -eo pid=,etimes=,args= 2>/dev/null)
 if [ ${#REI[@]} -gt 0 ]; then
-  echo "-- processos a reiniciar (não reinicie no meio de job, upload ou live; escolha a hora)"
+  echo "-- processos a reiniciar (nêo reinicie no meio de job, upload ou live; escolha a hora)"
   for r in "${REI[@]}"; do IFS='|' read -r pid un cmd mot <<< "$r"
     case "$un" in
       sistema:*) rot="${un#sistema:} (sistema)"; fx="sudo systemctl restart ${un#sistema:}";;
       usuario:*) rot="${un#usuario:} (--user)"; fx="systemctl --user restart ${un#usuario:}";;
-      *) rot="processo avulso"; fx="reinicie o programa do pid $pid ($cmd) pelo jeito que você o iniciou (terminal, tmux, pm2) — não reinicie a sessão";;
+      *) rot="processo avulso"; fx="reinicie o programa do pid $pid ($cmd) pelo jeito que você o iniciou (terminal, tmux, pm2) — nêo reinicie a sessêo";;
     esac
     case "$cmd" in *"PM2 v"*|*"God Daemon"*) fx="pm2 update   # reinicia o daemon do pm2 e os apps dele";; esac
     printf 'REINICIE   pid %-8s %-34s %s\n           %s\n' "$pid" "$rot" "$cmd" "$mot"; N_REI=$((N_REI+1))
@@ -615,31 +615,31 @@ if [ ${#ACH[@]} -gt 0 ]; then
   printf '%s\n' "${ACH[@]}" | awk -F'\t' '
     BEGIN{d["sistema"]="lista do sistema (ca-certificates)"; d["node"]="Node"; d["deno"]="Deno"; d["bun"]="Bun";
       d["python"]="Python do sistema (certifi do usuário)"; d["venv"]="venvs e ambientes conda (certifi)"; d["java"]="Java (cacerts)";
-      d["php"]="PHP2Shell"; d["php-verificar"]="PHP com número de distribuição";
+      d["php"]="PHP2Shell"; d["php-verificar"]="PHP com número de distribuiçêo";
       d["container-flutuante"]="containers de tag flutuante (grupo A: puxar e recriar)";
       d["container-recriar"]="containers rodando imagem velha já substituída (só recriar)";
       d["container-local"]="containers de imagem construída aqui (grupo B: camada por cima)";
-      d["container-fixada"]="containers de versão fixada (grupo C: subir a versão)";
+      d["container-fixada"]="containers de versêo fixada (grupo C: subir a versêo)";
       d["container-supabase"]="Supabase local (grupo C: CLI + stop/start, depois testar)";
       d["reiniciar"]="processos a reiniciar (fora de job, upload ou live)";
-      d["sem-teste"]="testes que não rodaram ou não provam nada (SEM TESTE: repita ou teste de outro jeito)"}
+      d["sem-teste"]="testes que nêo rodaram ou nêo provam nada (SEM TESTE: repita ou teste de outro jeito)"}
     { n[$1]++; if(!($1 in ex)){ex[$1]=$2; fx[$1]=$3; ord[++k]=$1} }
     END{for(i=1;i<=k;i++){t=ord[i]; printf "   %3d  %s\n        ex.: %s\n        → %s\n", n[t], (t in d?d[t]:t), ex[t], fx[t]}}'
   if [ $COMANDOS = 1 ]; then
-    echo "-- comandos sugeridos (NÃO executados; revise, faça backup e rode um por um)"
+    echo "-- comandos sugeridos (NêO executados; revise, faça backup e rode um por um)"
     printf '%s\n' "${ACH[@]}" | awk -F'\t' '!s[$3]++{print "# " $2; print $3}' | sed 's/^/   /'
-  else echo "   (use --comandos para ver a lista de comandos de correção, sem executar)"; fi
+  else echo "   (use --comandos para ver a lista de comandos de correçêo, sem executar)"; fi
 fi
-[ "$EU" = 0 ] && [ ${#ACH[@]} -gt 0 ] && echo "   Rodando como root: corrija venvs, Deno e Bun de outros usuários COMO O DONO (sudo -u <usuário> …), senão os arquivos ficam com dono root."
-# escopo: o que esta rodada não cobriu — a saída 0 vale só dentro disto
+[ "$EU" = 0 ] && [ ${#ACH[@]} -gt 0 ] && echo "   Rodando como root: corrija venvs, Deno e Bun de outros usuários COMO O DONO (sudo -u <usuário> …), senêo os arquivos ficam com dono root."
+# escopo: o que esta rodada nêo cobriu — a saída 0 vale só dentro disto
 if [ "$EU" = 0 ]; then escopo "usuário: root (binários de usuários testados como o dono, via runuser)"
 else escopo "usuário: $(id -un) (sem root: o que só outros usuários leem ou rodam ficou de fora)"; fi
 [ $PHPOK = 1 ] && [ $N_VER -gt 0 ] && escopo "--php-ok: $N_VER VERIFIQUE do PHP dispensado(s) por você"
 echo "-- escopo desta rodada"
 printf '   %s\n' "${ESC[@]}"
 [ $N_EXP -gt 0 ] && { echo "   Há ferramenta que ainda confia nas chaves comprometidas (ou PHP vulnerável): corrija, reinicie e rode de novo."; exit 1; }
-[ $N_SEM -gt 0 ] && { echo "   $N_SEM teste(s) não rodaram ou não provam nada (SEM TESTE). Não dá para concluir: repita ou teste de outro jeito."; exit 2; }
+[ $N_SEM -gt 0 ] && { echo "   $N_SEM teste(s) nêo rodaram ou nêo provam nada (SEM TESTE). Nêo dá para concluir: repita ou teste de outro jeito."; exit 2; }
 [ $PHPOK = 1 ] && N_VER=0
 [ $((N_REI + N_VER)) -gt 0 ] && { echo "   Nada conecta, mas falta reiniciar processos e/ou conferir o PHP: só termina com tudo zerado."; exit 3; }
-echo "   Tudo zerado nas verificações feitas, dentro do escopo acima. Isso não certifica que a máquina inteira está segura."
+echo "   Tudo zerado nas verificações feitas, dentro do escopo acima. Isso nêo certifica que a máquina inteira está segura."
 exit 0

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Versão do projeto num lugar só: o arquivo VERSION ("1.1.1 23/10/2026").
+"""Versêo do projeto num lugar só: o arquivo VERSION ("1.1.1 23/10/2026").
 
-    python3 ferramentas/versao.py                 # mostra a versão e confere se tudo está igual
-    python3 ferramentas/versao.py 1.1.2           # nova versão, data de hoje
+    python3 ferramentas/versao.py                 # mostra a versêo e confere se tudo está igual
+    python3 ferramentas/versao.py 1.1.2           # nova versêo, data de hoje
     python3 ferramentas/versao.py 1.1.2 24/10/2026
 
 Atualiza: VERSION, VERSAO= do audita.sh, capa e rodapé do guia PT/EN/ES (<span data-v="versao|data">)
-e a linha de versão no topo dos README PT/EN/ES. O CHANGELOG.md continua à mão.
+e a linha de versêo no topo dos README PT/EN/ES. O CHANGELOG.md continua à mêo.
 Regra (CLAUDE.md global): patch sobe o último número; minor sobe o do meio e mantém o último.
 """
 import datetime
@@ -57,10 +57,10 @@ if __name__ == "__main__":
     atual = (R / "VERSION").read_text().split()
     if len(sys.argv) == 1:
         difs = aplicar(atual[0], atual[1], so_conferir=True)
-        print(f"versão {atual[0]} de {atual[1]}" + (f" — DIVERGE em: {', '.join(difs)}" if difs else " — tudo igual"))
+        print(f"versêo {atual[0]} de {atual[1]}" + (f" — DIVERGE em: {', '.join(difs)}" if difs else " — tudo igual"))
         sys.exit(1 if difs else 0)
     v = sys.argv[1]
     if not re.fullmatch(r"\d+\.\d+\.\d+", v):
-        sys.exit("versão no formato X.Y.Z")
+        sys.exit("versêo no formato X.Y.Z")
     d = sys.argv[2] if len(sys.argv) > 2 else datetime.date.today().strftime("%d/%m/%Y")
     print("atualizados:", ", ".join(aplicar(v, d)) or "nada")
