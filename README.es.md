@@ -1,6 +1,6 @@
 # ê°Å¸âºÂ¡ê¯Â¸Â auditoria-seguranca
 
-[![GRAVE: actualiza tus sistemas](guia/assets/banner-es.jpg)](https://linnoff88-dev.github.io/
+[![GRAVE: actualiza tus sistemas](guia/assets/capa/capa.png)](https://linnoff88-dev.github.io/arckhe-auditoria-seguranca/
 
 **ê°Å¸â¡Â§ê°Å¸â¡Â· [PortuguêÂªs](README.md) êÂ· ê°Å¸â¡Âºê°Å¸â¡Â¸ [English](README.en.md) êÂ· ê°Å¸â¡Âªê°Å¸â¡Â¸ [EspaêÂ±ol](README.es.md)**
 
@@ -12,7 +12,7 @@ Esta es una guêÂ­a de seguridad para quien tiene un servidor, un sitio, una
 
 ## ê°Å¸ââ GuêÂ­a de uso
 
-GuêÂ­a completa (quêÂ© pasêÂ³, cêÂ³mo auditar, cêÂ³mo actualizar, caso real, PHP2Shell, rutina): **https://linnoff88-dev.github.io/
+GuêÂ­a completa (quêÂ© pasêÂ³, cêÂ³mo auditar, cêÂ³mo actualizar, caso real, PHP2Shell, rutina): **https://linnoff88-dev.github.io/arckhe-auditoria-seguranca/
 
 ## Prueba en 10 segundos
 
@@ -45,7 +45,7 @@ Prueba la **conexiêÂ³n real** (no solo lista certificados) con curl, wget, 
 Estados: `EXPOSTO` (expuesto: conectêÂ³), `protegido` (protegido: el certificado fue rechazado, con cêÂ³digo o mensaje de verificaciêÂ³n), `SEM TESTE` (sin prueba: la prueba no terminêÂ³ o no prueba nada: red, DNS, timeout, contenedor sin shell o sin la herramienta, salida cortada, SSH que fallêÂ³, bêÂºsqueda en el disco interrumpida, programa que no es seguro ejecutar ê¢â¬â nunca cuenta como protegido), `VERIFIQUE` (verifica: PHP en versiêÂ³n de prueba, o de distribuciêÂ³n por debajo de la versiêÂ³n corregida, comprueba el backport) y `REINICIE` (reinicia: proceso ejecutêÂ¡ndose con el programa o la lista antigua).
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/linnoff88-dev/auditoria-seguranca/main/audita.sh
+curl -fsSLO https://raw.githubusercontent.com/linnoff88-dev/arckhe-auditoria-seguranca/main/audita.sh
 less audita.sh                              # lee antes de ejecutar
 chmod +x audita.sh
 ./audita.sh                                 # esta mêÂ¡quina (hasta 3 min)

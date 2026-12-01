@@ -1,37 +1,38 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>auditoria-seguranca ê¢â¬â atualize e audite seus sistemas (eMudhra + PHP2Shell)</title>
 <meta name="description" content="Guia urgente: como atualizar cada camada (sistema, Python, Node, Deno, Bun, Go, Java, Docker, n8n), como auditar com um script que testa a conexêÂ£o real, o caso eMudhra das chaves de certificado quebradas e a falha PHP2Shell.">
 <meta property="og:title" content="GRAVE: atualize seus sistemas ê¢â¬â auditoria-seguranca">
 <meta property="og:description" content="Chaves de certificados quebradas (uma era o nêÂºmero 4) + falha PHP2Shell. Como atualizar e como auditar de verdade.">
-<meta property="og:image" content="https://linnoff88-dev.github.io/
-<link rel="alternate" hreflang="pt-BR" href="https://linnoff88-dev.github.io/
-<link rel="alternate" hreflang="en" href="https://linnoff88-dev.github.io/
-<link rel="alternate" hreflang="es" href="https://linnoff88-dev.github.io/
+<meta property="og:image" content="https://linnoff88-dev.github.io/arckhe-auditoria-seguranca/
+<link rel="alternate" hreflang="pt-BR" href="https://linnoff88-dev.github.io/arckhe-auditoria-seguranca/
+<link rel="alternate" hreflang="en" href="https://linnoff88-dev.github.io/arckhe-auditoria-seguranca/
+<link rel="alternate" hreflang="es" href="https://linnoff88-dev.github.io/arckhe-auditoria-seguranca/
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730;
-    --txt:#e9e9ee; --mut:#9a9aa6; --amb:#FACC15; --amb2:#f0c070; --sky:#38bdf8; --pro:#cbd5e1;
+    --bg:#0a0a14; --bg2:#14141f; --card:#1a1a2e; --line:#26263a;
+    --txt:#e8e6e0; --mut:#9a97a8; --amb:#6C67BD; --amb2:#aa85b1; --sky:#697B93; --pro:#cbd5e1;
     --red:#f87171; --ok:#4ade80;
     color-scheme:dark;
   }
   body.light{
-    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea;
-    --txt:#1a1a22; --mut:#5b5b68; --amb:#a16207; --amb2:#a16207; --sky:#0369a1; --pro:#b45309;
+    --bg:#0a0a14; --bg2:#14141f; --card:#ffffff; --line:#e1e3ea;
+    --txt:#1a1a22; --mut:#5b5b68; --amb:#6C67BD; --amb2:#6C67BD; --sky:#697B93; --pro:#b45309;
     --red:#b91c1c; --ok:#15803d;
     color-scheme:light;
   }
   body.light .hero .glow{opacity:.5}
   body.light pre{background:#0e0e14;color:#d6d6e0}
   body.light pre .c{color:#8a8a98}
-  body.light pre .k{color:#f0c070}
-  body.light .btn{background:#FACC15;color:#1a1206}
+  body.light pre .k{color:#aa85b1}
+  body.light .btn{background:#6C67BD;color:#0a0a14}
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -60,14 +61,14 @@
   .lang a{color:var(--mut);padding:.2em .45em;border-radius:6px} .lang a.on{color:var(--amb);background:rgba(250,204,21,.12)}
   .tgl{background:var(--bg2);border:1px solid var(--line);color:var(--txt);width:38px;height:38px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:1.05rem}
   .tgl:hover{border-color:var(--amb)}
-  .btn{display:inline-block;background:var(--amb);color:#1a1206;font-weight:600;padding:.6em 1.05em;border-radius:10px;font-family:Sora}
+  .btn{display:inline-block;background:var(--amb);color:#0a0a14;font-weight:600;padding:.6em 1.05em;border-radius:10px;font-family:Sora}
   .btn:hover{text-decoration:none;filter:brightness(1.06)}
   .btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
   @media(max-width:1180px){nav .links a.sec.opt{display:none}}
   @media(max-width:860px){nav .links a.sec{display:none}}
   @media(max-width:520px){nav .wrap{gap:8px;padding:8px 14px;height:auto;flex-wrap:wrap} nav .links{gap:8px;margin-left:0;width:100%;justify-content:space-between} nav .btn{padding:.45em .7em;font-size:.82rem} .tgl{width:34px;height:34px}}
-  .alerta{background:#FACC15;color:#1a1206;font-family:Sora;font-weight:600;font-size:.92rem;text-align:center;padding:.55em 16px}
-  .alerta a{color:#1a1206;text-decoration:underline}
+  .alerta{background:#6C67BD;color:#0a0a14;font-family:Sora;font-weight:600;font-size:.92rem;text-align:center;padding:.55em 16px}
+  .alerta a{color:#0a0a14;text-decoration:underline}
   .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
   .hero .glow{position:absolute;inset:-40% -20% auto auto;width:70%;height:600px;background:radial-gradient(closest-side,rgba(250,204,21,.16),transparent 70%);pointer-events:none}
   .hero .wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;padding:66px 22px}
@@ -98,10 +99,10 @@
   .flow span{background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:.45em .9em;font-size:.85rem;font-family:Sora;font-weight:600}
   .flow .arr{color:var(--amb);border:none;background:none;padding:0 .1em}
   pre{background:#0a0a0e;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font-size:.84rem;line-height:1.6;color:#d6d6e0;margin:.6em 0 0}
-  pre .c{color:#77778a} pre .k{color:#f0c070} pre .s{color:#9ece6a} pre .r{color:#f87171;font-weight:600} pre .g{color:#4ade80}
+  pre .c{color:#77778a} pre .k{color:#aa85b1} pre .s{color:#9ece6a} pre .r{color:#f87171;font-weight:600} pre .g{color:#4ade80}
   .step{display:grid;grid-template-columns:46px minmax(0,1fr);gap:16px;margin-bottom:28px}
   .step>div{min-width:0}
-  .step .b{width:46px;height:46px;border-radius:12px;background:#FACC15;color:#1a1206;font-family:Sora;font-weight:800;font-size:1.25rem;display:flex;align-items:center;justify-content:center}
+  .step .b{width:46px;height:46px;border-radius:12px;background:#6C67BD;color:#0a0a14;font-family:Sora;font-weight:800;font-size:1.25rem;display:flex;align-items:center;justify-content:center}
   .step h3{font-size:1.12rem;margin-bottom:.3em}
   .step p{color:var(--mut);margin:.2em 0 .5em}
   .step ul{color:var(--mut);margin:.2em 0 .5em;padding-left:1.15em}
@@ -109,7 +110,7 @@
   .tab th,.tab td{border-bottom:1px solid var(--line);padding:.6em .5em;text-align:left;vertical-align:top}
   .tab th{font-family:Sora;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
   .tabwrap{overflow-x:auto}
-  .nota{border-left:3px solid #FACC15;background:var(--bg2);padding:12px 16px;border-radius:0 10px 10px 0;margin:18px 0;color:var(--txt);font-size:.95rem}
+  .nota{border-left:3px solid #6C67BD;background:var(--bg2);padding:12px 16px;border-radius:0 10px 10px 0;margin:18px 0;color:var(--txt);font-size:.95rem}
   .nota.red{border-left-color:var(--red)}
   .big{font-family:Sora;font-weight:800;font-size:2.2rem;color:var(--amb);line-height:1}
   .vids{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px}
@@ -142,7 +143,7 @@
     <a class="sec opt" href="#rotina">Rotina</a>
     <span class="lang"><a class="on" href="./">PT</a><a href="en/">EN</a><a href="es/">ES</a></span>
     <button class="tgl" id="themeToggle" aria-label="Alternar tema" title="Alternar tema">ê°Å¸Åâ¢</button>
-    <a class="btn" href="https://github.com/linnoff88-dev/auditoria-seguranca" target="_blank" rel="noopener">GitHub</a>
+    <a class="btn" href="https://github.com/linnoff88-dev/arckhe-auditoria-seguranca" target="_blank" rel="noopener">GitHub</a>
   </div>
 </div></nav>
 
@@ -159,7 +160,7 @@
         <a class="btn ghost" href="#atualizar">Como atualizar</a>
       </div>
     </div>
-    <figure><img src="assets/banner.jpg" alt="GRAVE: atualize seus sistemas agora. Chaves de certificados quebradas (uma era o nêÂºmero 4) + falha PHP2Shell"></figure>
+    <figure><img src="../capa/capa.png" alt="GRAVE: atualize seus sistemas agora. Chaves de certificados quebradas (uma era o nêÂºmero 4) + falha PHP2Shell"></figure>
   </div>
 </header>
 
@@ -173,7 +174,7 @@
   <span class="chip">O que houve</span>
   <h2>Duas falhas graves na mesma semana</h2>
   <p class="sub">Uma quebra a confianêÂ§a do cadeado do HTTPS fora do navegador. A outra abre sites PHP para invasêÂ£o sem login.</p>
-  <figure style="margin:0 0 26px;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px -30px #000"><img src="assets/banner-grade.jpg" alt="Auditoria de seguranêÂ§a: atualize, audite e teste a conexêÂ£o real ê¢â¬â sistema, Python, Node, Docker, n8n, PHP" loading="lazy" style="width:100%;display:block"></figure>
+  <figure style="margin:0 0 26px;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px -30px #000"><img src="assets/../capa/capa.png" alt="Auditoria de seguranêÂ§a: atualize, audite e teste a conexêÂ£o real ê¢â¬â sistema, Python, Node, Docker, n8n, PHP" loading="lazy" style="width:100%;display:block"></figure>
 
   <h3 class="bloco">1. eMudhra: chaves de certificado que cabiam num nêÂºmero pequeno</h3>
   <div class="grid g3">
@@ -228,10 +229,10 @@ except Exception as e: print('protegido' if 'CERTIFICATE_VERIFY_FAILED' in str(e
   <div class="step"><div class="b">1</div><div>
     <h3>Baixe o script e leia antes de rodar</h3>
     <p>Regra de ouro: nunca rode script da internet sem olhar o que ele faz. Este tem cerca de 650 linhas, comentadas.</p>
-<pre><span class="k">curl</span> -fsSLO <span class="s">https://raw.githubusercontent.com/linnoff88-dev/auditoria-seguranca/main/audita.sh</span>
+<pre><span class="k">curl</span> -fsSLO <span class="s">https://raw.githubusercontent.com/linnoff88-dev/arckhe-auditoria-seguranca/main/audita.sh</span>
 <span class="k">less</span> audita.sh            <span class="c"># leia</span>
 <span class="k">chmod</span> +x audita.sh</pre>
-    <p>Ou clone o repositêÂ³rio: <code>git clone https://github.com/linnoff88-dev/auditoria-seguranca</code>.</p>
+    <p>Ou clone o repositêÂ³rio: <code>git clone https://github.com/linnoff88-dev/arckhe-auditoria-seguranca</code>.</p>
   </div></div>
 
   <div class="step"><div class="b">2</div><div>
@@ -737,7 +738,7 @@ php_admin_flag[fatal_error_backtraces] = off</pre>
       <li>Reconstrua as imagens no pipeline com <code>--pull</code>: imagem velha em cache traz lista velha.</li>
       <li>Rode o <code>audita.sh</code> no pipeline como alarme: qualquer saêÂ­da diferente de <code>0</code> barra o deploy (<code>1</code> EXPOSTO, <code>2</code> SEM TESTE, <code>3</code> pede reinêÂ­cio). A saêÂ­da <code>0</code> sozinha nêÂ£o libera nada: ela vale sêÂ³ dentro do escopo impresso no fim, e o script êÂ© um levantamento, nêÂ£o um certificado.</li>
       <li>Nada de chave no cêÂ³digo ou no git (<code>.env</code> fora do repositêÂ³rio); se uma chave vazou, troque, nêÂ£o sêÂ³ apague.</li>
-      <li>Para sites, o mêÂ©todo <a href="https://linnoff88-dev.github.io/ target="_blank" rel="noopener">blinda-site</a> do ARCKHê olha cabeêÂ§alhos, dependêÂªncias, segredos e banco com um agente de IA, sem tocar no site no ar.</li>
+      <li>Para sites, o mêÂ©todo <a href="https://linnoff88-dev.github.io/arckhe-auditoria-seguranca/ target="_blank" rel="noopener">blinda-site</a> do ARCKHê olha cabeêÂ§alhos, dependêÂªncias, segredos e banco com um agente de IA, sem tocar no site no ar.</li>
     </ul></div>
   </div>
 </div></section>
@@ -782,7 +783,7 @@ php_admin_flag[fatal_error_backtraces] = off</pre>
   <div class="wrap">
     <div class="pill">bash</div><div class="pill">curl êÂ· node êÂ· python</div><div class="pill">docker</div><div class="pill">ssh</div>
     <p style="margin-top:18px">auditoria-seguranca êÂ· guia aberto e gratuito, versêÂ£o <span data-v="versao">1.1.2</span>, atualizado em <span data-v="data">23/10/2026</span> êÂ·
-      <a href="https://github.com/linnoff88-dev/auditoria-seguranca">linnoff88-dev/auditoria-seguranca</a> êÂ·
+      <a href="https://github.com/linnoff88-dev/arckhe-auditoria-seguranca">linnoff88-dev/auditoria-seguranca</a> êÂ·
       <a href="https://ARCKHê AI">ARCKHê AI</a></p>
   </div>
 </footer>

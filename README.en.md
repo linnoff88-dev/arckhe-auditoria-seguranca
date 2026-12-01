@@ -1,6 +1,6 @@
 # ðŸ›¡ï¸ auditoria-seguranca
 
-[![CRITICAL: update your systems](guia/assets/banner-en.jpg)](https://linnoff88-dev.github.io/
+[![CRITICAL: update your systems](guia/assets/capa/capa.png)](https://linnoff88-dev.github.io/arckhe-auditoria-seguranca/
 
 **ðŸ‡§ðŸ‡· [Português](README.md) Â· ðŸ‡ºðŸ‡¸ [English](README.en.md) Â· ðŸ‡ªðŸ‡¸ [Espaê±ol](README.es.md)**
 
@@ -12,7 +12,7 @@ This is a security guide for anyone running a server, website, automation, or AI
 
 ## ðŸ“– User guide
 
-Full guide (what happened, how to audit, how to update, real case, PHP2Shell, routine): **https://linnoff88-dev.github.io/
+Full guide (what happened, how to audit, how to update, real case, PHP2Shell, routine): **https://linnoff88-dev.github.io/arckhe-auditoria-seguranca/
 
 ## 10-second test
 
@@ -45,7 +45,7 @@ It tests the **real connection** (not just a certificate list) with curl, wget, 
 States: `EXPOSTO` (EXPOSED â€” connected), `protegido` (protected â€” the certificate was refused, with a verification code or message), `SEM TESTE` (NO TEST â€” the test didn't finish or proves nothing: network, DNS, timeout, container without a shell or without the tool, truncated output, an SSH that failed, an interrupted disk search, a program that isn't safe to run â€” never counts as protected), `VERIFIQUE` (CHECK â€” PHP in a test version, or distribution PHP below the fixed version: check the backport) and `REINICIE` (RESTART â€” process running with the old program or list).
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/linnoff88-dev/auditoria-seguranca/main/audita.sh
+curl -fsSLO https://raw.githubusercontent.com/linnoff88-dev/arckhe-auditoria-seguranca/main/audita.sh
 less audita.sh                              # read it before running
 chmod +x audita.sh
 ./audita.sh                                 # this machine (up to 3 min)
