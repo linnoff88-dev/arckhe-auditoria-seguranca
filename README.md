@@ -1,6 +1,6 @@
 # 🛡️ auditoria-seguranca
 
-[![GRAVE: atualize seus sistemas](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-auditoria-seguranca/guia/)
+[![GRAVE: atualize seus sistemas](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-auditoria-seguranca/guia/index.html)
 
 **🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
 
@@ -119,4 +119,4 @@ O histórico de versões está no [CHANGELOG.md](CHANGELOG.md).
 
 ## Licença
 
-MIT. Aberto e gratuito — [ARCKHÉ AI](https://linnoff88-dev.github.io/arckhe-auditoria-seguranca).
+MIT. Aberto e gratuito — [ARCKHÉ AI](https://linnoff88-dev.github.io/arckhe-auditoria-seguranca/guia/index.html).
