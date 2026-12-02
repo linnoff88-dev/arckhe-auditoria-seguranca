@@ -119,4 +119,4 @@ El historial de versiones estêÂ¡ en [CHANGELOG.md](CHANGELOG.md).
 
 ## Licencia
 
-MIT. Abierto y gratuito ê¢â¬â [ARCKHê AI](https://ARCKHê AI).
+MIT. Abierto y gratuito ê¢â¬â [ARCKHÉ AI](https://ARCKHÉ AI).

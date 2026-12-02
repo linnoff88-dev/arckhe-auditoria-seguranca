@@ -1,6 +1,6 @@
 # CLAUDE.md ê¢â¬â auditoria-seguranca
 
-Kit/guia de seguranêÂ§a do ARCKHê (23/10/2026): como atualizar cada camada, como auditar com `audita.sh` (teste de conexêÂ£o real, nêÂ£o altera nada; êÂ© levantamento, nêÂ£o certificado), caso real (eMudhra) e PHP2Shell.
+Kit/guia de seguranêÂ§a do ARCKHÉ (23/10/2026): como atualizar cada camada, como auditar com `audita.sh` (teste de conexêÂ£o real, nêÂ£o altera nada; êÂ© levantamento, nêÂ£o certificado), caso real (eMudhra) e PHP2Shell.
 
 - Repo: `linnoff88-dev/auditoria-seguranca` (pêÂºblico). Commits com autor `linnoff88-dev <linnoff88-dev@gmail.com>`.
 - Guia: `guia/index.html` (PT, fonte) + `guia/en/` + `guia/es/`; GitHub Pages por Actions (`.github/workflows/pages.yml`). Push de mudanêÂ§a no workflow: por SSH (`git push git@github.com:linnoff88-dev/auditoria-seguranca.git main`).
@@ -11,7 +11,7 @@ Kit/guia de seguranêÂ§a do ARCKHê (23/10/2026): como atualizar cada cama
 - Mudou o `audita.sh` ê¢â â `bash testes/roda.sh` (stubs, sem rede) tem de dar 0 falhas, e rodar de verdade `--rapido` comparando os EXPOSTO com a versêÂ£o anterior.
 - Nada de IP, hostname ou nome de cliente no repo (caso real anonimizado). Lista de servidores (`servidores.txt`) fica fora do git.
 - Fatos sêÂ³ de fontes oficiais (php.net, Mozilla, Google, emudhra.we-have-a-problem.com, SOCRadar). NêÂ£o citar vêÂ­deos de terceiros.
-- Mudou o PT ê¢â â retraduzir EN/ES com `ARCKHê-traduz` e conferir.
+- Mudou o PT ê¢â â retraduzir EN/ES com `ARCKHÉ-traduz` e conferir.
 
 ## O processo, do inêÂ­cio ao fim
 
