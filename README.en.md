@@ -119,4 +119,4 @@ The version history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-MIT. Open and free â€” [ARCKHÉ AI](https://ARCKHÉ AI).
+MIT. Open and free â€” [ARCKHÉ AI](https://linnoff88-dev.github.io/arckhe-ai/).
