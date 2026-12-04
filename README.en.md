@@ -1,6 +1,6 @@
 # ðŸ›¡ï¸ auditoria-seguranca
 
-[![CRITICAL: update your systems](guia/assets/capa/capa.png)](https://linnoff88-dev.github.io/arckhe-auditoria-seguranca/
+[![CRITICAL: update your systems](https://linnoff88-dev.github.io/arckhe-auditoria-seguranca/guia/)](https://linnoff88-dev.github.io/arckhe-auditoria-seguranca/
 
 **ðŸ‡§ðŸ‡· [Português](README.md) Â· ðŸ‡ºðŸ‡¸ [English](README.en.md) Â· ðŸ‡ªðŸ‡¸ [Espaê±ol](README.es.md)**
 
