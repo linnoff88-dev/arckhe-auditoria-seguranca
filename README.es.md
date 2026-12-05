@@ -1,6 +1,6 @@
 # 🛡️ auditoria-seguranca
 
-[![GRAVE: actualiza tus sistemas](guia/assets/banner-es.jpg)](https://inematds.github.io/auditoria-seguranca/guia/es/)
+[![GRAVE: actualiza tus sistemas](guia/assets/banner-es.jpg)](https://linnoff88-dev.github.io/arckhe-auditoria-seguranca/guia/es/)
 
 **🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
 
@@ -12,7 +12,7 @@ Esta es una guía de seguridad para quien tiene un servidor, un sitio, una autom
 
 ## 📖 Guía de uso
 
-Guía completa (qué pasó, cómo auditar, cómo actualizar, caso real, PHP2Shell, rutina): **https://inematds.github.io/auditoria-seguranca/guia/es/**
+Guía completa (qué pasó, cómo auditar, cómo actualizar, caso real, PHP2Shell, rutina): **https://linnoff88-dev.github.io/arckhe-auditoria-seguranca/guia/es/**
 
 ## Prueba en 10 segundos
 
