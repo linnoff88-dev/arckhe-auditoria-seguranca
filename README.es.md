@@ -119,4 +119,4 @@ El historial de versiones está en [CHANGELOG.md](CHANGELOG.md).
 
 ## Licencia
 
-MIT. Abierto y gratuito — [ARCKHÉ AI.CLUB](https://linnoff88-dev.github.io/arckhe-auditoria-seguranca).
+MIT. Abierto y gratuito — [ARCKHÉ AI.CLUB](https://linnoff88-dev.github.io/arckhe-auditoria-seguranca/).
