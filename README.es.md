@@ -1,6 +1,6 @@
 # 🛡️ auditoria-seguranca
 
-[![GRAVE: actualiza tus sistemas](guia/assets/banner-es.jpg)](https://linnoff88-dev.github.io/arckhe-auditoria-seguranca/guia/es/)
+[![GRAVE: actualiza tus sistemas](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-auditoria-seguranca/guia/es/)
 
 **🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
 
@@ -45,7 +45,7 @@ Prueba la **conexión real** (no solo lista certificados) con curl, wget, cada N
 Estados: `EXPOSTO` (expuesto: conectó), `protegido` (protegido: el certificado fue rechazado, con código o mensaje de verificación), `SEM TESTE` (sin prueba: la prueba no terminó o no prueba nada: red, DNS, timeout, contenedor sin shell o sin la herramienta, salida cortada, SSH que falló, búsqueda en el disco interrumpida, programa que no es seguro ejecutar — nunca cuenta como protegido), `VERIFIQUE` (verifica: PHP en versión de prueba, o de distribución por debajo de la versión corregida, comprueba el backport) y `REINICIE` (reinicia: proceso ejecutándose con el programa o la lista antigua).
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/inematds/auditoria-seguranca/main/audita.sh
+curl -fsSLO https://raw.githubusercontent.com/linnoff88-dev/arckhe-auditoria-seguranca/main/audita.sh
 less audita.sh                              # lee antes de ejecutar
 chmod +x audita.sh
 ./audita.sh                                 # esta máquina (hasta 3 min)
@@ -119,4 +119,4 @@ El historial de versiones está en [CHANGELOG.md](CHANGELOG.md).
 
 ## Licencia
 
-MIT. Abierto y gratuito — [ARCKHÉ AI.CLUB](https://linnoff88-dev.github.io/arckhe-auditoria-seguranca/).
+MIT. Abierto y gratuito — [ARCKHÉ AI](https://linnoff88-dev.github.io/arckhe-auditoria-seguranca/).
